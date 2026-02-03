@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +62,7 @@ fun Taskbar(
     clickRequested: Boolean,
     onAppLauncherClick: () -> Unit,
     onWindowClick: (String) -> Unit,
+    onBrowserClick: () -> Unit,
     onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -83,6 +85,18 @@ fun Taskbar(
                 clickRequested = clickRequested,
                 onClick = {
                     onAppLauncherClick()
+                    onClickProcessed()
+                }
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Browser Button
+            BrowserButton(
+                cursorPosition = cursorPosition,
+                clickRequested = clickRequested,
+                onClick = {
+                    onBrowserClick()
                     onClickProcessed()
                 }
             )
@@ -289,6 +303,51 @@ private fun SystemTray(
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White,
             fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+/**
+ * Browser button to open web browser window.
+ */
+@Composable
+private fun BrowserButton(
+    cursorPosition: Offset,
+    clickRequested: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var buttonBounds by remember { mutableStateOf(Rect.Zero) }
+    val isHovered = buttonBounds.contains(cursorPosition)
+    
+    // Handle click detection
+    androidx.compose.runtime.LaunchedEffect(clickRequested) {
+        if (clickRequested && isHovered) {
+            android.util.Log.d("Dextop", "Browser button clicked")
+            onClick()
+        }
+    }
+    
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .onGloballyPositioned { coordinates ->
+                buttonBounds = coordinates.boundsInWindow()
+            }
+            .clip(CircleShape)
+            .background(
+                if (isHovered) 
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)
+                else 
+                    MaterialTheme.colorScheme.secondary
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Language,
+            contentDescription = "Browser",
+            tint = Color.White,
+            modifier = Modifier.size(24.dp)
         )
     }
 }

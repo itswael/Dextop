@@ -338,11 +338,10 @@ private fun WindowContent(
                 }
             }
             is WindowContentType.WebView -> {
-                // TODO: Implement WebView
-                Text(
-                    text = "WebView: ${contentType.url}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground
+                // WebView is fully functional and embeddable
+                WebViewWindow(
+                    url = contentType.url,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
             is WindowContentType.Custom -> {

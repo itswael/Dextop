@@ -33,6 +33,7 @@ fun DesktopShell(
     onRestoreWindow: (String) -> Unit,
     onShowAppLauncher: () -> Unit,
     onHideAppLauncher: () -> Unit,
+    onBrowserClick: () -> Unit,
     onClearClickRequest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -66,6 +67,7 @@ fun DesktopShell(
             cursorPosition = state.cursorPosition,
             clickRequested = state.clickRequested,
             onAppLauncherClick = onShowAppLauncher,
+            onBrowserClick = onBrowserClick,
             onWindowClick = { windowId ->
                 val window = state.windows.find { it.id == windowId }
                 if (window != null) {

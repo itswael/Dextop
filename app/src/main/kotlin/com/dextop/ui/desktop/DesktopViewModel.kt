@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dextop.domain.model.AppInfo
 import com.dextop.domain.model.DesktopWindow
+import com.dextop.domain.model.WindowContentType
 import com.dextop.domain.model.WindowState
 import com.dextop.domain.usecase.GetInstalledAppsUseCase
 import com.dextop.domain.usecase.LaunchAppUseCase
@@ -72,6 +73,21 @@ class DesktopViewModel @Inject constructor(
 
             _desktopState.update { it.copy(isLoading = false) }
         }
+    }
+
+    /**
+     * Opens a browser window with the specified URL.
+     */
+    fun openBrowser(url: String = "https://www.google.com") {
+        val window = DesktopWindow(
+            title = "Browser",
+            packageName = "com.dextop.browser",
+            position = calculateNextWindowPosition(),
+            size = Size(1000f, 700f),
+            isFocused = true,
+            contentType = WindowContentType.WebView(url)
+        )
+        addWindow(window)
     }
 
     /**

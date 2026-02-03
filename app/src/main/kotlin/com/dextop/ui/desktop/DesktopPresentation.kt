@@ -128,6 +128,7 @@ private fun DesktopContent(viewModel: DesktopViewModel, displayId: Int) {
             onRestoreWindow = viewModel::restoreWindow,
             onShowAppLauncher = viewModel::showAppLauncher,
             onHideAppLauncher = viewModel::hideAppLauncher,
+            onBrowserClick = { viewModel.openBrowser("https://www.google.com") },
             onClearClickRequest = viewModel::clearClickRequest
         )
     }
