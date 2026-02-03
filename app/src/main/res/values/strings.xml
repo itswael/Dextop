@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dextop</string>
+    <string name="desktop_mode_active">Desktop Mode Active</string>
+    <string name="connect_external_display">Connect External Display</string>
+    <string name="app_launcher">App Launcher</string>
+    <string name="search_apps">Search apps...</string>
+    <string name="no_apps_found">No apps found</string>
+    <string name="applications">Applications</string>
+    <string name="close">Close</string>
+    <string name="minimize">Minimize</string>
+    <string name="maximize">Maximize</string>
+    <string name="restore">Restore</string>
+</resources>
