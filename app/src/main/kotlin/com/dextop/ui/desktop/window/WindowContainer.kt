@@ -35,21 +35,13 @@ fun WindowContainer(
                 isFocused = window.id == focusedWindowId,
                 cursorPosition = cursorPosition,
                 clickRequested = clickRequested,
-                onClose = { 
-                    onCloseWindow(window.id)
-                    onClickProcessed()
-                },
+                onClose = { onCloseWindow(window.id) },
                 onMove = { delta -> onMoveWindow(window.id, delta) },
                 onResize = { delta, anchor -> onResizeWindow(window.id, delta, anchor) },
                 onFocus = { onFocusWindow(window.id) },
-                onMinimize = { 
-                    onMinimizeWindow(window.id)
-                    onClickProcessed()
-                },
-                onMaximize = { 
-                    onMaximizeWindow(window.id)
-                    onClickProcessed()
-                }
+                onMinimize = { onMinimizeWindow(window.id) },
+                onMaximize = { onMaximizeWindow(window.id) },
+                onClickProcessed = onClickProcessed
             )
         }
     }

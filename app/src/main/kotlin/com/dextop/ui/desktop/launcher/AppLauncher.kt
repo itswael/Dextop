@@ -79,9 +79,11 @@ fun AppLauncher(
     
     // Handle clicks outside the launcher to dismiss
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
-        if (clickRequested && !launcherBounds.contains(cursorPosition)) {
-            android.util.Log.d("Dextop", "Click outside launcher, dismissing")
-            onDismiss()
+        if (clickRequested) {
+            if (!launcherBounds.contains(cursorPosition)) {
+                android.util.Log.d("Dextop", "Click outside launcher, dismissing")
+                onDismiss()
+            }
             onClickProcessed()
         }
     }

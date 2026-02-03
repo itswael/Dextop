@@ -69,6 +69,7 @@ fun DesktopWindowFrame(
     onFocus: () -> Unit,
     onMinimize: () -> Unit,
     onMaximize: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -115,7 +116,8 @@ fun DesktopWindowFrame(
                 onClose = onClose,
                 onMinimize = onMinimize,
                 onMaximize = onMaximize,
-                onFocus = onFocus
+                onFocus = onFocus,
+                onClickProcessed = onClickProcessed
             )
 
             // Window Content
@@ -146,6 +148,7 @@ private fun WindowTitleBar(
     onMinimize: () -> Unit,
     onMaximize: () -> Unit,
     onFocus: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -184,7 +187,8 @@ private fun WindowTitleBar(
                 clickRequested = clickRequested,
                 onMinimize = onMinimize,
                 onMaximize = onMaximize,
-                onClose = onClose
+                onClose = onClose,
+                onClickProcessed = onClickProcessed
             )
         }
     }
@@ -200,6 +204,7 @@ private fun WindowControlButtons(
     onMinimize: () -> Unit,
     onMaximize: () -> Unit,
     onClose: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var minimizeBounds by remember { mutableStateOf(Rect.Zero) }
@@ -214,9 +219,18 @@ private fun WindowControlButtons(
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
         if (clickRequested) {
             when {
-                isCloseHovered -> onClose()
-                isMaximizeHovered -> onMaximize()
-                isMinimizeHovered -> onMinimize()
+                isCloseHovered -> {
+                    onClose()
+                    onClickProcessed()
+                }
+                isMaximizeHovered -> {
+                    onMaximize()
+                    onClickProcessed()
+                }
+                isMinimizeHovered -> {
+                    onMinimize()
+                    onClickProcessed()
+                }
             }
         }
     }
@@ -324,15 +338,22 @@ private fun WindowContent(
                     )
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "This window represents the app",
+                        text = "App is running in Android multi-window mode",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     Text(
-                        text = "Use window controls to manage",
+                        text = "Check your device screen or swipe from edge to see it",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Note: Android prevents apps from embedding other apps' content for security.\\nTry the Browser button for embedded content that works!",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
