@@ -95,7 +95,13 @@ fun WebViewWindow(
                         useWideViewPort = true
                         builtInZoomControls = true
                         displayZoomControls = false
+                        setSupportZoom(true)
                     }
+
+                    // Make WebView focusable and clickable
+                    isFocusable = true
+                    isFocusableInTouchMode = true
+                    isClickable = true
 
                     webViewClient = WebViewClient()
                     

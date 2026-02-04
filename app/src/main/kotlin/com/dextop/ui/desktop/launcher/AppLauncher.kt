@@ -134,10 +134,8 @@ fun AppLauncher(
                     apps = filteredApps,
                     cursorPosition = cursorPosition,
                     clickRequested = clickRequested,
-                    onAppClick = { app ->
-                        onAppClick(app)
-                        onClickProcessed()
-                    },
+                    onAppClick = onAppClick,
+                    onClickProcessed = onClickProcessed,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -160,9 +158,11 @@ private fun AppLauncherHeader(
     
     // Handle close button click
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
-        if (clickRequested && isCloseHovered) {
-            android.util.Log.d("Dextop", "Close button clicked")
-            onDismiss()
+        if (clickRequested) {
+            if (isCloseHovered) {
+                android.util.Log.d("Dextop", "Close button clicked")
+                onDismiss()
+            }
         }
     }
     
@@ -232,6 +232,7 @@ private fun AppGrid(
     cursorPosition: Offset,
     clickRequested: Boolean,
     onAppClick: (AppInfo) -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (apps.isEmpty()) {
@@ -269,7 +270,8 @@ private fun AppGrid(
                     app = app,
                     clickRequested = clickRequested,
                     cursorPosition = cursorPosition,
-                    onClick = { onAppClick(app) }
+                    onClick = { onAppClick(app) },
+                    onClickProcessed = onClickProcessed
                 )
             }
         }
@@ -285,6 +287,7 @@ private fun AppGridItem(
     clickRequested: Boolean,
     cursorPosition: Offset,
     onClick: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var itemBounds by remember { mutableStateOf(Rect.Zero) }
@@ -292,9 +295,12 @@ private fun AppGridItem(
     
     // Handle click detection
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
-        if (clickRequested && isHovered) {
-            android.util.Log.d("Dextop", "App grid item clicked: ${app.appName}")
-            onClick()
+        if (clickRequested) {
+            if (isHovered) {
+                android.util.Log.d("Dextop", "App grid item clicked: ${app.appName}")
+                onClick()
+            }
+            onClickProcessed()
         }
     }
     

@@ -83,10 +83,8 @@ fun Taskbar(
             AppLauncherButton(
                 cursorPosition = cursorPosition,
                 clickRequested = clickRequested,
-                onClick = {
-                    onAppLauncherClick()
-                    onClickProcessed()
-                }
+                onClick = onAppLauncherClick,
+                onClickProcessed = onClickProcessed
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -95,10 +93,8 @@ fun Taskbar(
             BrowserButton(
                 cursorPosition = cursorPosition,
                 clickRequested = clickRequested,
-                onClick = {
-                    onBrowserClick()
-                    onClickProcessed()
-                }
+                onClick = onBrowserClick,
+                onClickProcessed = onClickProcessed
             )
 
             Spacer(modifier = Modifier.width(16.dp))
@@ -108,10 +104,8 @@ fun Taskbar(
                 windows = windows,
                 cursorPosition = cursorPosition,
                 clickRequested = clickRequested,
-                onWindowClick = { windowId ->
-                    onWindowClick(windowId)
-                    onClickProcessed()
-                },
+                onWindowClick = onWindowClick,
+                onClickProcessed = onClickProcessed,
                 modifier = Modifier.weight(1f)
             )
 
@@ -129,6 +123,7 @@ private fun AppLauncherButton(
     cursorPosition: Offset,
     clickRequested: Boolean,
     onClick: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var buttonBounds by remember { mutableStateOf(Rect.Zero) }
@@ -136,9 +131,12 @@ private fun AppLauncherButton(
     
     // Handle click detection
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
-        if (clickRequested && isHovered) {
-            android.util.Log.d("Dextop", "App launcher button clicked")
-            onClick()
+        if (clickRequested) {
+            if (isHovered) {
+                android.util.Log.d("Dextop", "App launcher button clicked")
+                onClick()
+            }
+            onClickProcessed()
         }
     }
     
@@ -175,6 +173,7 @@ private fun RunningApps(
     cursorPosition: Offset,
     clickRequested: Boolean,
     onWindowClick: (String) -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -187,7 +186,8 @@ private fun RunningApps(
                 window = window,
                 cursorPosition = cursorPosition,
                 clickRequested = clickRequested,
-                onClick = { onWindowClick(window.id) }
+                onClick = { onWindowClick(window.id) },
+                onClickProcessed = onClickProcessed
             )
         }
     }
@@ -202,6 +202,7 @@ private fun WindowTaskbarItem(
     cursorPosition: Offset,
     clickRequested: Boolean,
     onClick: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var itemBounds by remember { mutableStateOf(Rect.Zero) }
@@ -209,9 +210,12 @@ private fun WindowTaskbarItem(
     
     // Handle click detection
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
-        if (clickRequested && isHovered) {
-            android.util.Log.d("Dextop", "Taskbar window item clicked: ${window.title}")
-            onClick()
+        if (clickRequested) {
+            if (isHovered) {
+                android.util.Log.d("Dextop", "Taskbar window item clicked: ${window.title}")
+                onClick()
+            }
+            onClickProcessed()
         }
     }
     
@@ -315,6 +319,7 @@ private fun BrowserButton(
     cursorPosition: Offset,
     clickRequested: Boolean,
     onClick: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var buttonBounds by remember { mutableStateOf(Rect.Zero) }
@@ -322,9 +327,12 @@ private fun BrowserButton(
     
     // Handle click detection
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
-        if (clickRequested && isHovered) {
-            android.util.Log.d("Dextop", "Browser button clicked")
-            onClick()
+        if (clickRequested) {
+            if (isHovered) {
+                android.util.Log.d("Dextop", "Browser button clicked")
+                onClick()
+            }
+            onClickProcessed()
         }
     }
     
