@@ -3,6 +3,7 @@ package com.dextop.ui.desktop.window
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,7 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -46,6 +50,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 @Composable
 fun WebViewWindow(
     url: String,
+    cursorPosition: Offset = Offset.Zero,
+    clickRequested: Boolean = false,
+    onClickProcessed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var webView: WebView? by remember { mutableStateOf(null) }
@@ -62,18 +69,21 @@ fun WebViewWindow(
             isLoading = isLoading,
             canGoBack = canGoBack,
             canGoForward = canGoForward,
+            cursorPosition = cursorPosition,
+            clickRequested = clickRequested,
             onUrlSubmit = { newUrl ->
                 val urlToLoad = if (newUrl.startsWith("http://") || newUrl.startsWith("https://")) {
                     newUrl
                 } else {
-                    "https://$newUrl"
+                    "https://\$newUrl"
                 }
                 webView?.loadUrl(urlToLoad)
             },
             onBack = { webView?.goBack() },
             onForward = { webView?.goForward() },
             onRefresh = { webView?.reload() },
-            onHome = { webView?.loadUrl("https://www.google.com") }
+            onHome = { webView?.loadUrl("https://www.google.com") },
+            onClickProcessed = onClickProcessed
         )
 
         // Loading progress
@@ -137,14 +147,39 @@ private fun BrowserControls(
     isLoading: Boolean,
     canGoBack: Boolean,
     canGoForward: Boolean,
+    cursorPosition: Offset,
+    clickRequested: Boolean,
     onUrlSubmit: (String) -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
     onRefresh: () -> Unit,
     onHome: () -> Unit,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var urlInput by remember(url) { mutableStateOf(url) }
+    var backBounds by remember { mutableStateOf(Rect.Zero) }
+    var forwardBounds by remember { mutableStateOf(Rect.Zero) }
+    var refreshBounds by remember { mutableStateOf(Rect.Zero) }
+    var homeBounds by remember { mutableStateOf(Rect.Zero) }
+
+    val isBackHovered = backBounds.contains(cursorPosition)
+    val isForwardHovered = forwardBounds.contains(cursorPosition)
+    val isRefreshHovered = refreshBounds.contains(cursorPosition)
+    val isHomeHovered = homeBounds.contains(cursorPosition)
+
+    // Handle button clicks
+    LaunchedEffect(clickRequested) {
+        if (clickRequested) {
+            when {
+                isBackHovered && canGoBack -> onBack()
+                isForwardHovered && canGoForward -> onForward()
+                isRefreshHovered -> onRefresh()
+                isHomeHovered -> onHome()
+            }
+            onClickProcessed()
+        }
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -158,52 +193,78 @@ private fun BrowserControls(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Back button
-            IconButton(
-                onClick = onBack,
-                enabled = canGoBack,
-                modifier = Modifier.size(36.dp)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .onGloballyPositioned { coordinates ->
+                        backBounds = coordinates.boundsInWindow()
+                    },
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowBack,
                     contentDescription = "Back",
-                    tint = if (canGoBack) MaterialTheme.colorScheme.onSurface else Color.Gray
+                    tint = when {
+                        !canGoBack -> Color.Gray
+                        isBackHovered -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
             // Forward button
-            IconButton(
-                onClick = onForward,
-                enabled = canGoForward,
-                modifier = Modifier.size(36.dp)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .onGloballyPositioned { coordinates ->
+                        forwardBounds = coordinates.boundsInWindow()
+                    },
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowForward,
                     contentDescription = "Forward",
-                    tint = if (canGoForward) MaterialTheme.colorScheme.onSurface else Color.Gray
+                    tint = when {
+                        !canGoForward -> Color.Gray
+                        isForwardHovered -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
             // Refresh button
-            IconButton(
-                onClick = onRefresh,
-                modifier = Modifier.size(36.dp)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .onGloballyPositioned { coordinates ->
+                        refreshBounds = coordinates.boundsInWindow()
+                    },
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
                     contentDescription = "Refresh",
-                    tint = MaterialTheme.colorScheme.onSurface
+                    tint = if (isRefreshHovered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
             // Home button
-            IconButton(
-                onClick = onHome,
-                modifier = Modifier.size(36.dp)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .onGloballyPositioned { coordinates ->
+                        homeBounds = coordinates.boundsInWindow()
+                    },
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Home,
                     contentDescription = "Home",
-                    tint = MaterialTheme.colorScheme.onSurface
+                    tint = if (isHomeHovered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(24.dp)
                 )
             }
 

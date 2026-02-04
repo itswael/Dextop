@@ -123,6 +123,9 @@ fun DesktopWindowFrame(
             // Window Content
             WindowContent(
                 window = window,
+                cursorPosition = cursorPosition,
+                clickRequested = clickRequested,
+                onClickProcessed = onClickProcessed,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -307,6 +310,9 @@ private fun WindowControlButtons(
 @Composable
 private fun WindowContent(
     window: DesktopWindow,
+    cursorPosition: Offset,
+    clickRequested: Boolean,
+    onClickProcessed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -362,6 +368,9 @@ private fun WindowContent(
                 // WebView is fully functional and embeddable
                 WebViewWindow(
                     url = contentType.url,
+                    cursorPosition = cursorPosition,
+                    clickRequested = clickRequested,
+                    onClickProcessed = onClickProcessed,
                     modifier = Modifier.fillMaxSize()
                 )
             }
