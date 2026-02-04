@@ -1,5 +1,7 @@
 package com.dextop.ui.desktop.window
 
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -61,6 +63,7 @@ fun WebViewWindow(
     var loadProgress by remember { mutableStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
+    var webViewBounds by remember { mutableStateOf(Rect.Zero) }
 
     Column(modifier = modifier) {
         // Browser controls
@@ -134,7 +137,31 @@ fun WebViewWindow(
             modifier = Modifier
                 .fillMaxSize()
                 .weight(1f)
+                .onGloballyPositioned { coordinates ->
+                    webViewBounds = coordinates.boundsInWindow()
+                }
         )
+
+        // Synthesize touch events into the WebView using the cursor position
+        LaunchedEffect(clickRequested) {
+            if (clickRequested && webViewBounds.contains(cursorPosition)) {
+                val localX = cursorPosition.x - webViewBounds.left
+                val localY = cursorPosition.y - webViewBounds.top
+                val now = SystemClock.uptimeMillis()
+
+                val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, localX, localY, 0)
+                val up = MotionEvent.obtain(now, now + 50, MotionEvent.ACTION_UP, localX, localY, 0)
+
+                webView?.requestFocus()
+                webView?.dispatchTouchEvent(down)
+                webView?.dispatchTouchEvent(up)
+
+                down.recycle()
+                up.recycle()
+
+                onClickProcessed()
+            }
+        }
     }
 }
 

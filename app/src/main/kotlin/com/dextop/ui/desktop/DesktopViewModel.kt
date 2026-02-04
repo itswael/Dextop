@@ -77,17 +77,27 @@ class DesktopViewModel @Inject constructor(
 
     /**
      * Opens a browser window with the specified URL.
+     * If a browser window already exists, it will be focused instead.
      */
     fun openBrowser(url: String = "https://www.google.com") {
-        val window = DesktopWindow(
-            title = "Browser",
-            packageName = "com.dextop.browser",
-            position = calculateNextWindowPosition(),
-            size = Size(1000f, 700f),
-            isFocused = true,
-            contentType = WindowContentType.WebView(url)
-        )
-        addWindow(window)
+        // Check if a browser window already exists
+        val existingBrowser = _desktopState.value.windows.find { it.packageName == "com.dextop.browser" }
+        
+        if (existingBrowser != null) {
+            // Focus the existing browser window
+            focusWindow(existingBrowser.id)
+        } else {
+            // Create a new browser window
+            val window = DesktopWindow(
+                title = "Browser",
+                packageName = "com.dextop.browser",
+                position = calculateNextWindowPosition(),
+                size = Size(1000f, 700f),
+                isFocused = true,
+                contentType = WindowContentType.WebView(url)
+            )
+            addWindow(window)
+        }
     }
 
     /**

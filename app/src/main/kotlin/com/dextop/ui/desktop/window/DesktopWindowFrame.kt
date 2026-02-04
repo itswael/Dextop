@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -73,6 +74,11 @@ fun DesktopWindowFrame(
     modifier: Modifier = Modifier
 ) {
     var isDragging by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+
+    // Convert stored pixel dimensions into dp for Compose sizing
+    val windowWidthDp = with(density) { window.size.width.toDp() }
+    val windowHeightDp = with(density) { window.size.height.toDp() }
 
     Surface(
         modifier = modifier
@@ -83,8 +89,8 @@ fun DesktopWindowFrame(
                 )
             }
             .size(
-                width = window.size.width.dp,
-                height = window.size.height.dp
+                width = windowWidthDp,
+                height = windowHeightDp
             )
             .shadow(
                 elevation = if (isFocused) 16.dp else 4.dp,
