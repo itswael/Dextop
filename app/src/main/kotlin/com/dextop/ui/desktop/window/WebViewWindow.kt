@@ -171,11 +171,31 @@ private fun BrowserControls(
     // Handle button clicks
     LaunchedEffect(clickRequested) {
         if (clickRequested) {
+            android.util.Log.d("Dextop", "BrowserControls: clickRequested=true, cursor at (${cursorPosition.x}, ${cursorPosition.y})")
+            android.util.Log.d("Dextop", "BrowserControls: back bounds=$backBounds, hovered=$isBackHovered, enabled=$canGoBack")
+            android.util.Log.d("Dextop", "BrowserControls: forward bounds=$forwardBounds, hovered=$isForwardHovered, enabled=$canGoForward")
+            android.util.Log.d("Dextop", "BrowserControls: refresh bounds=$refreshBounds, hovered=$isRefreshHovered")
+            android.util.Log.d("Dextop", "BrowserControls: home bounds=$homeBounds, hovered=$isHomeHovered")
             when {
-                isBackHovered && canGoBack -> onBack()
-                isForwardHovered && canGoForward -> onForward()
-                isRefreshHovered -> onRefresh()
-                isHomeHovered -> onHome()
+                isBackHovered && canGoBack -> {
+                    android.util.Log.d("Dextop", "BrowserControls: Executing BACK")
+                    onBack()
+                }
+                isForwardHovered && canGoForward -> {
+                    android.util.Log.d("Dextop", "BrowserControls: Executing FORWARD")
+                    onForward()
+                }
+                isRefreshHovered -> {
+                    android.util.Log.d("Dextop", "BrowserControls: Executing REFRESH")
+                    onRefresh()
+                }
+                isHomeHovered -> {
+                    android.util.Log.d("Dextop", "BrowserControls: Executing HOME")
+                    onHome()
+                }
+                else -> {
+                    android.util.Log.d("Dextop", "BrowserControls: No button hovered")
+                }
             }
             onClickProcessed()
         }

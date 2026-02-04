@@ -264,13 +264,15 @@ class DesktopViewModel @Inject constructor(
         }
 
         // Check if clicking on a window - set click flag for windows to handle
+        // Expand bounds slightly to include window chrome (title bar, borders)
+        val chromeExpansion = 50f // Extra pixels for window controls
         val clickedWindow = state.visibleWindows
             .sortedByDescending { it.zOrder }
             .firstOrNull { window ->
-                clickPos.x >= window.position.x &&
-                clickPos.x <= window.position.x + window.size.width &&
-                clickPos.y >= window.position.y &&
-                clickPos.y <= window.position.y + window.size.height
+                clickPos.x >= window.position.x - chromeExpansion &&
+                clickPos.x <= window.position.x + window.size.width + chromeExpansion &&
+                clickPos.y >= window.position.y - chromeExpansion &&
+                clickPos.y <= window.position.y + window.size.height + chromeExpansion
             }
 
         if (clickedWindow != null) {

@@ -221,17 +221,28 @@ private fun WindowControlButtons(
     // Handle clicks
     androidx.compose.runtime.LaunchedEffect(clickRequested) {
         if (clickRequested) {
+            android.util.Log.d("Dextop", "WindowControlButtons: clickRequested=true, cursor at (${cursorPosition.x}, ${cursorPosition.y})")
+            android.util.Log.d("Dextop", "WindowControlButtons: close bounds=$closeBounds, hovered=$isCloseHovered")
+            android.util.Log.d("Dextop", "WindowControlButtons: maximize bounds=$maximizeBounds, hovered=$isMaximizeHovered")
+            android.util.Log.d("Dextop", "WindowControlButtons: minimize bounds=$minimizeBounds, hovered=$isMinimizeHovered")
             when {
                 isCloseHovered -> {
+                    android.util.Log.d("Dextop", "WindowControlButtons: Executing CLOSE")
                     onClose()
                     onClickProcessed()
                 }
                 isMaximizeHovered -> {
+                    android.util.Log.d("Dextop", "WindowControlButtons: Executing MAXIMIZE")
                     onMaximize()
                     onClickProcessed()
                 }
                 isMinimizeHovered -> {
+                    android.util.Log.d("Dextop", "WindowControlButtons: Executing MINIMIZE")
                     onMinimize()
+                    onClickProcessed()
+                }
+                else -> {
+                    android.util.Log.d("Dextop", "WindowControlButtons: No button hovered, processing click anyway")
                     onClickProcessed()
                 }
             }
