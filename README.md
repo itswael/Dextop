@@ -143,8 +143,8 @@ Dextop follows **Clean Architecture** principles with **MVVM** pattern:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/dextop.git
-   cd dextop
+   git clone https://github.com/itswael/Dextop.git
+   cd Dextop
    ```
 
 2. **Open in Android Studio**
@@ -165,7 +165,7 @@ Dextop follows **Clean Architecture** principles with **MVVM** pattern:
    Or use Android Studio's "Run" button.
 
 ### From Release (Future)
-Download the APK from the [Releases](https://github.com/yourusername/dextop/releases) page.
+Download the APK from the [Releases](https://github.com/itswael/Dextop/releases) page.
 
 ## 🔧 How It Works
 
@@ -420,9 +420,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Contact
 
-- **Issues**: [GitHub Issues](https://github.com/yourusername/dextop/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/dextop/discussions)
-- **Email**: your.email@example.com
+- **Issues**: [GitHub Issues](https://github.com/itswael/Dextop/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/itswael/Dextop/discussions)
 
 ---
 
